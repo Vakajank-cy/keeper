@@ -1,0 +1,28 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag, e.g. v1.0.0
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - run: go test ./...
+      - run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w" -o Keeper.exe .
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: Keeper ${{ inputs.tag }}
+          make_latest: true
+          body: |
+            Download **Keeper.exe** and run it (Windows 10 / 11, 64-bit). No installation needed.
+            If Windows SmartScreen appears: **More info → Run anyway**.
+          files: Keeper.exe

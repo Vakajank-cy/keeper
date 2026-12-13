@@ -1,0 +1,275 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeper</title>
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#101114;--card:#1a1c21;--card2:#22252b;--line:#2c3038;--text:#f2f3f5;--dim:#9aa0aa;--acc:#1fb5a6;--acc2:#2f7cf6;--warn:#f0a030;--bad:#ef5350;--good:#3ccf7a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 26px 30px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header img{width:40px;height:40px}
+header h1{font-size:22px;margin:0;font-weight:650;letter-spacing:-.2px}
+header .sub{color:var(--dim);font-size:13px}
+header .sp{flex:1}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;cursor:pointer}
+.pill:hover{background:var(--card2)}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px}
+.card h2{font-size:15px;margin:0 0 2px;font-weight:650}
+.card .hint{color:var(--dim);font-size:12.5px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px;cursor:pointer}
+.row:hover{background:var(--card2)}
+.row .ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:17px;background:#2a2f37;flex:none}
+.row .nm{flex:1;min-width:0}
+.row .nm b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm small{color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.row .sz{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.chk{width:20px;height:20px;border-radius:6px;border:2px solid #4a505b;flex:none;display:grid;place-items:center}
+.row.on .chk{background:var(--acc);border-color:var(--acc)}
+.row.on .chk:after{content:"";width:9px;height:5px;border:2.4px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.x{opacity:0;border:0;background:none;color:var(--dim);font-size:16px;cursor:pointer;padding:2px 6px}
+.row:hover .x{opacity:1}
+.add{margin-top:6px;width:100%;border:1px dashed #3a3f48;background:none;color:var(--dim);border-radius:10px;padding:9px;font:inherit;cursor:pointer}
+.add:hover{color:var(--text);border-color:#5a606b}
+.drive{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;position:relative}
+.drive:hover{background:var(--card2)}
+.drive.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.drive .t{display:flex;align-items:center;gap:8px;font-weight:600}
+.drive .t .tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:#2a2f37;color:var(--dim)}
+.drive .t .tag.usb{background:#1c3a5e;color:#8cc2ff}
+.drive .t .tag.sys{background:#4a3518;color:#ffc56b}
+.bar{height:6px;border-radius:9px;background:#2a2f37;margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:9px}
+.drive small{color:var(--dim);font-size:12px}
+.warn{color:var(--warn);font-size:12.5px;margin-top:6px}
+.go{margin-top:16px;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.go .sum{flex:1;color:var(--dim)}
+.go .sum b{color:var(--text)}
+.big{border:0;border-radius:12px;padding:12px 22px;font:600 15px "Segoe UI",sans-serif;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer}
+.big:disabled{opacity:.45;cursor:default}
+.big.stop{background:#3a3f48}
+.prog{margin-top:16px}
+.prog .pb{height:12px;border-radius:9px;background:#2a2f37;overflow:hidden;margin:10px 0}
+.prog .pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+.stats div{background:var(--card2);border-radius:10px;padding:8px 10px}
+.stats small{color:var(--dim);display:block;font-size:11.5px}
+.stats b{font-size:15px;font-variant-numeric:tabular-nums}
+.cur{color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:8px;direction:rtl;text-align:left}
+.done{display:flex;gap:12px;align-items:flex-start}
+.done .big2{font-size:34px;line-height:1}
+.errs{max-height:130px;overflow:auto;background:#15171b;border-radius:10px;padding:8px 10px;font:12px Consolas,monospace;color:#ffb4a8;margin-top:8px;-webkit-user-select:text;user-select:text}
+.opts{margin-top:16px}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 4px}
+.opt .tx{flex:1}
+.opt .tx small{display:block;color:var(--dim);font-size:12px}
+.sw{width:42px;height:24px;border-radius:99px;background:#3a3f48;position:relative;cursor:pointer;flex:none;transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--acc)}
+.sw.on:after{left:21px}
+input[type=time]{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font:inherit;color-scheme:dark}
+.last{color:var(--dim);font-size:12.5px;margin-top:10px}
+.last a,.link{color:#7fc8ff;cursor:pointer;text-decoration:none}
+.upd{display:none;margin-left:8px}
+.upd.show{display:inline-block;background:#1c3a5e;color:#8cc2ff;border-color:#2a5385}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid #555;border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;vertical-align:-1px}
+@keyframes s{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icon.png" alt="">
+    <div><h1>Keeper</h1><div class="sub" data-t="tag"></div></div>
+    <div class="sp"></div>
+    <button class="pill upd" id="upd"></button>
+    <button class="pill" id="lang">EN</button>
+  </header>
+
+  <div id="setup">
+    <div class="grid">
+      <div class="card">
+        <h2 data-t="what"></h2>
+        <div class="hint" data-t="whatHint"></div>
+        <div id="folders"></div>
+        <button class="add" id="add" data-t="add"></button>
+      </div>
+      <div class="card">
+        <h2 data-t="where"></h2>
+        <div class="hint" data-t="whereHint"></div>
+        <div id="drives"></div>
+        <div class="warn" id="dwarn"></div>
+      </div>
+    </div>
+    <div class="go">
+      <div class="sum" id="sum"></div>
+      <button class="big" id="start" data-t="start"></button>
+    </div>
+    <div class="card opts">
+      <div class="opt"><div class="tx"><span data-t="auto"></span><small data-t="autoHint"></small></div><input type="time" id="time"><div class="sw" id="autoSw"></div></div>
+      <div class="opt"><div class="tx"><span data-t="skip"></span><small data-t="skipHint"></small></div><div class="sw" id="skipSw"></div></div>
+      <div class="last" id="last"></div>
+    </div>
+  </div>
+
+  <div id="run" class="card prog hidden">
+    <h2 id="runTitle"></h2>
+    <div class="pb"><i id="pbar"></i></div>
+    <div class="stats">
+      <div><small data-t="sCopied"></small><b id="sCopied">0</b></div>
+      <div><small data-t="sData"></small><b id="sData">0</b></div>
+      <div><small data-t="sSpeed"></small><b id="sSpeed">–</b></div>
+      <div><small data-t="sLeft"></small><b id="sLeft">–</b></div>
+    </div>
+    <div class="cur" id="cur"></div>
+    <div style="margin-top:14px;display:flex;gap:10px"><button class="big stop" id="cancel" data-t="cancel"></button></div>
+  </div>
+
+  <div id="fin" class="card prog hidden">
+    <div class="done"><div class="big2" id="finIcon">✅</div><div style="flex:1"><h2 id="finTitle"></h2><div class="hint" id="finText" style="margin:4px 0 0"></div></div></div>
+    <div class="errs hidden" id="errs"></div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="big" id="openB" data-t="open"></button>
+      <button class="pill" id="back" data-t="back"></button>
+    </div>
+  </div>
+</div>
+<script>
+const token = location.hash.slice(1);
+const Q = new URLSearchParams(location.search);
+const T = {
+  en: { tag: 'Backs up your files to another drive', what: 'What to back up', whatHint: 'Keeper checks these folders and shows how much space they take.', add: '+ Add a folder', where: 'Back up to', whereHint: 'Choose a drive. A USB drive or a second disk is best.',
+    start: 'Back up now', auto: 'Back up automatically every day', autoHint: 'Windows starts Keeper at this time. If the drive is not connected, it waits for the next day.', skip: 'Skip temporary files and caches', skipHint: 'node_modules, cache folders, .tmp files – they can be made again and take a lot of space.',
+    sCopied: 'Files copied', sData: 'Copied', sSpeed: 'Speed', sLeft: 'Time left', cancel: 'Stop', open: 'Open the backup', back: 'Done',
+    scanning: 'Looking through your files…', copying: 'Backing up…', sumSel: (n, s) => `<b>${n}</b> folders, <b>${s}</b>`, sumNone: 'Choose at least one folder.', counting: 'counting…', files: 'files',
+    free: (f, t) => `${f} free of ${t}`, sys: 'Windows', usb: 'USB', net: 'Network', noSpace: 'This drive may not have enough free space.', sameDrive: 'Some chosen folders are on this same drive – a backup on another drive is safer.', noDrive: 'Connect a USB drive or choose another disk.',
+    doneT: 'Backup finished', doneTx: (c, s, seen, e) => `${c} new or changed files copied (${s}). ${seen} files checked in total.` + (e ? ` ${e} files could not be copied (they were open or locked) – see below.` : ' Everything is safe.'), nothing: 'Everything was already backed up – nothing new to copy.',
+    cancelT: 'Backup stopped', cancelTx: 'What was copied so far stays in the backup. Press “Back up now” to continue later.', errT: 'Backup failed',
+    last: (w, c, s) => `Last backup: ${w} – ${c} files, ${s}.`, never: 'No backup yet.', openLast: 'Open', update: (v) => `Update to ${v}`, updating: 'Updating…', today: 'today', yest: 'yesterday', at: 'at' },
+  lt: { tag: 'Saugo tavo failus kitame diske', what: 'Ką saugoti', whatHint: 'Keeper patikrina šiuos aplankus ir parodo, kiek vietos jie užima.', add: '+ Pridėti aplanką', where: 'Kur saugoti', whereHint: 'Pasirink diską. Geriausia – USB diskas arba antras diskas.',
+    start: 'Saugoti dabar', auto: 'Saugoti automatiškai kiekvieną dieną', autoHint: 'Windows paleis Keeper šiuo laiku. Jei disko nėra, palauks kitos dienos.', skip: 'Praleisti laikinus failus ir talpyklas', skipHint: 'node_modules, cache aplankai, .tmp failai – juos galima sukurti iš naujo, o vietos užima daug.',
+    sCopied: 'Nukopijuota failų', sData: 'Nukopijuota', sSpeed: 'Greitis', sLeft: 'Liko laiko', cancel: 'Sustabdyti', open: 'Atidaryti kopiją', back: 'Gerai',
+    scanning: 'Peržiūrimi tavo failai…', copying: 'Saugoma…', sumSel: (n, s) => `<b>${n}</b> aplankai, <b>${s}</b>`, sumNone: 'Pasirink bent vieną aplanką.', counting: 'skaičiuojama…', files: 'failai',
+    free: (f, t) => `laisva ${f} iš ${t}`, sys: 'Windows', usb: 'USB', net: 'Tinklas', noSpace: 'Šiame diske gali neužtekti vietos.', sameDrive: 'Kai kurie aplankai yra tame pačiame diske – saugiau kopiją laikyti kitame diske.', noDrive: 'Prijunk USB diską arba pasirink kitą diską.',
+    doneT: 'Kopija padaryta', doneTx: (c, s, seen, e) => `Nukopijuota naujų ar pakeistų failų: ${c} (${s}). Iš viso patikrinta: ${seen}.` + (e ? ` ${e} failų nepavyko nukopijuoti (jie buvo atidaryti ar užrakinti) – žr. žemiau.` : ' Viskas saugu.'), nothing: 'Viskas jau buvo išsaugota – naujų failų nėra.',
+    cancelT: 'Kopijavimas sustabdytas', cancelTx: 'Kas jau nukopijuota, liko kopijoje. Spausk „Saugoti dabar“, kad tęstum vėliau.', errT: 'Nepavyko',
+    last: (w, c, s) => `Paskutinė kopija: ${w} – ${c} failai, ${s}.`, never: 'Kopijų dar nebuvo.', openLast: 'Atidaryti', update: (v) => `Atnaujinti į ${v}`, updating: 'Atnaujinama…', today: 'šiandien', yest: 'vakar', at: '' },
+};
+let lang = Q.get('lang') === 'lt' ? 'lt' : 'en';
+let S = null, shownFin = false;
+const $ = (id) => document.getElementById(id);
+const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+function hs(b) { b = +b || 0; const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return (i >= 3 ? b.toFixed(1) : Math.round(b)) + ' ' + u[i]; }
+function nf(n) { n = +n || 0; const s = n.toLocaleString(); if (lang === 'lt') { const a = n % 10, b = n % 100; return s + (a === 1 && b !== 11 ? ' failas' : a >= 2 && (b < 12 || b > 19) ? ' failai' : ' failų'); } return s + (n === 1 ? ' file' : ' files'); }
+function hm(sec) { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? `${h} h ${m} min` : m ? `${m} min ${s} s` : `${s} s`; }
+function when(d) { d = new Date(d); const n = new Date(); const tm = d.toLocaleTimeString(lang === 'lt' ? 'lt-LT' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === n.toDateString()) return t('today') + ' ' + tm; const y = new Date(n - 864e5); if (d.toDateString() === y.toDateString()) return t('yest') + ' ' + tm;
+  return d.toLocaleDateString(lang === 'lt' ? 'lt-LT' : 'en-GB') + ' ' + tm; }
+async function api(p, body) {
+  const r = await fetch('/api/' + p, { method: body === undefined ? 'GET' : 'POST', headers: { 'X-Keeper': token, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  return r.json();
+}
+const ICON = { desktop: '🖥️', documents: '📄', downloads: '⬇️', pictures: '🖼️', music: '🎵', videos: '🎬' };
+function icon(n) { return ICON[n.toLowerCase()] || '📁'; }
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
+  $('lang').textContent = lang === 'lt' ? 'EN' : 'LT';
+}
+function render() {
+  if (!S) return;
+  const st = S.settings;
+  // folders
+  const f = $('folders'); f.innerHTML = '';
+  let selSize = 0, selN = 0, counting = false;
+  for (const x of S.folders) {
+    const r = document.createElement('div'); r.className = 'row' + (x.on ? ' on' : '');
+    const sz = x.size && x.size.done ? `${hs(x.size.size)} · ${nf(x.size.files)}` : `<span class="spin"></span> ${t('counting')}`;
+    r.innerHTML = `<div class="chk"></div><div class="ic">${icon(x.name)}</div><div class="nm"><b></b><small></small></div><div class="sz">${sz}</div>` + (x.custom ? '<button class="x" title="Remove">✕</button>' : '');
+    r.querySelector('b').textContent = x.name; r.querySelector('small').textContent = x.path;
+    r.onclick = (e) => {
+      if (e.target.classList.contains('x')) { api('remove-folder', { path: x.path }).then((s) => { S = s; render(); }); return; }
+      const cur = S.folders.filter((y) => y.on && y.path !== x.path).map((y) => y.path);
+      if (!x.on) cur.push(x.path);
+      x.on = !x.on; render(); api('settings', { sources: cur }).then((s) => { S = s; render(); });
+    };
+    f.appendChild(r);
+    if (x.on) { selN++; if (x.size && x.size.done) selSize += x.size.size; else counting = true; }
+  }
+  // drives
+  const d = $('drives'); d.innerHTML = '';
+  const cur = S.drives.find((x) => x.root === st.drive);
+  for (const x of S.drives) {
+    const used = x.total ? (x.total - x.free) / x.total * 100 : 0;
+    const e = document.createElement('div'); e.className = 'drive' + (x.root === st.drive ? ' on' : '');
+    const tag = x.isSystem ? `<span class="tag sys">${t('sys')}</span>` : x.kind === 'usb' ? `<span class="tag usb">${t('usb')}</span>` : x.kind === 'network' ? `<span class="tag">${t('net')}</span>` : '';
+    e.innerHTML = `<div class="t">💽 <span></span> ${tag}</div><div class="bar"><i style="width:${used.toFixed(1)}%"></i></div><small>${t('free', hs(x.free), hs(x.total))}</small>`;
+    e.querySelector('span').textContent = x.root.replace(/\\$/, '') + (x.label ? '  ' + x.label : '');
+    e.onclick = () => { st.drive = x.root; render(); api('settings', { drive: x.root }).then((s) => { S = s; render(); }); };
+    d.appendChild(e);
+  }
+  let warn = '';
+  if (!cur) warn = t('noDrive');
+  else if (selSize > cur.free) warn = t('noSpace');
+  else if (S.folders.some((y) => y.on && y.path.toUpperCase().startsWith(cur.root.toUpperCase()))) warn = t('sameDrive');
+  $('dwarn').textContent = warn;
+  $('sum').innerHTML = selN ? t('sumSel', selN, (counting ? '≥ ' : '') + hs(selSize)) : t('sumNone');
+  $('start').disabled = !selN || !cur;
+  // options
+  $('autoSw').classList.toggle('on', !!st.auto);
+  $('skipSw').classList.toggle('on', !!st.skipCache);
+  if (document.activeElement !== $('time')) $('time').value = st.autoTime || '20:00';
+  const L = S.last;
+  $('last').innerHTML = L && L.when && L.when[0] !== '0' ? t('last', when(L.when), (+L.files).toLocaleString(), hs(L.bytes)) + ` <a id="openLast">${t('openLast')}</a>` : t('never');
+  if ($('openLast')) $('openLast').onclick = () => api('open', { path: L.target });
+  // update
+  const u = S.update || {};
+  $('upd').classList.toggle('show', !!u.newer);
+  if (u.newer && !$('upd').dataset.busy) $('upd').textContent = t('update', u.latest);
+  // run / finished
+  const p = S.progress;
+  const running = p && (p.phase === 'scan' || p.phase === 'copy');
+  $('setup').classList.toggle('hidden', running || (p && !shownFin && ['done', 'cancelled', 'error'].includes(p.phase)));
+  $('run').classList.toggle('hidden', !running);
+  if (running) {
+    $('fin').classList.add('hidden');
+    $('runTitle').textContent = p.phase === 'scan' ? t('scanning') + ` ${(+p.filesSeen).toLocaleString()}` : t('copying');
+    const pct = p.phase === 'copy' && p.bytesToCopy ? p.bytesDone / p.bytesToCopy * 100 : 0;
+    $('pbar').style.width = (p.phase === 'scan' ? 3 : Math.max(3, pct)).toFixed(1) + '%';
+    $('sCopied').textContent = `${(+p.filesDone).toLocaleString()} / ${(+p.filesToCopy).toLocaleString()}`;
+    $('sData').textContent = `${hs(p.bytesDone)} / ${hs(p.bytesToCopy)}`;
+    $('sSpeed').textContent = p.speed ? hs(p.speed) + '/s' : '–';
+    $('sLeft').textContent = p.eta ? hm(p.eta) : '–';
+    $('cur').textContent = p.current || '';
+  } else if (p && !shownFin && ['done', 'cancelled', 'error'].includes(p.phase)) {
+    $('fin').classList.remove('hidden');
+    $('finIcon').textContent = p.phase === 'done' ? (p.errorCount ? '⚠️' : '✅') : p.phase === 'cancelled' ? '⏸️' : '❌';
+    $('finTitle').textContent = p.phase === 'done' ? t('doneT') : p.phase === 'cancelled' ? t('cancelT') : t('errT');
+    $('finText').textContent = p.phase === 'done' ? (p.filesToCopy === 0 ? t('nothing') : t('doneTx', (+p.filesDone).toLocaleString(), hs(p.bytesDone), (+p.filesSeen).toLocaleString(), p.errorCount)) : p.phase === 'cancelled' ? t('cancelTx') : (p.message || '');
+    $('errs').classList.toggle('hidden', !(p.errors && p.errors.length));
+    $('errs').textContent = (p.errors || []).join('\n');
+    $('openB').onclick = () => api('open', { path: p.target });
+  } else $('fin').classList.add('hidden');
+}
+async function poll() { try { S = await api('state'); render(); } catch (_) {} setTimeout(poll, S && S.progress && ['scan', 'copy'].includes(S.progress.phase) ? 500 : 1500); }
+$('add').onclick = () => api('pick', {}).then((s) => { if (s && s.folders) { S = s; render(); } });
+$('start').onclick = async () => { shownFin = false; const r = await api('backup', {}); if (r.error) alert(r.error); S = await api('state'); render(); };
+$('cancel').onclick = () => api('cancel', {});
+$('back').onclick = () => { shownFin = true; render(); };
+$('autoSw').onclick = () => api('settings', { auto: !S.settings.auto, autoTime: $('time').value || '20:00' }).then((s) => { S = s; render(); });
+$('time').onchange = () => api('settings', { autoTime: $('time').value }).then((s) => { S = s; render(); });
+$('skipSw').onclick = () => api('settings', { skipCache: !S.settings.skipCache }).then((s) => { S = s; render(); });
+$('lang').onclick = () => { lang = lang === 'lt' ? 'en' : 'lt'; applyLang(); render(); api('settings', { lang }); api('lang', { lang }).catch(() => {}); };
+$('upd').onclick = async () => { const b = $('upd'); b.dataset.busy = 1; b.textContent = t('updating'); const r = await api('update/install', {}); if (r.error) { alert(r.error); delete b.dataset.busy; render(); } };
+applyLang();
+poll();
+api('state').then((s) => { if (s.settings.lang && !Q.get('lang')) { lang = s.settings.lang; applyLang(); } });
+</script>
+</body>
+</html>
