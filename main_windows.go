@@ -204,6 +204,11 @@ func main() {
 	lang := "en"
 	if lt {
 		lang = "lt"
+	} else if r&0x3ff == 0x19 || r&0x3ff == 0x22 || r&0x3ff == 0x23 {
+		lang = "ru"
+	}
+	if app.set.Lang != "" {
+		lang = app.set.Lang
 	}
 	web.Navigate(strings.Replace(url, "/#", "/?lang="+lang+"#", 1))
 	pShowWindow.Call(hwnd, swShow)

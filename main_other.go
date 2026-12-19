@@ -45,7 +45,16 @@ func main() {
 	app.scanSizes()
 	go updateLoop()
 	home, _ := os.UserHomeDir()
-	closed := openAppWindow(url, filepath.Join(configDir(home), "window"), 980, 720)
+	lang := "en"
+	if v := strings.ToLower(os.Getenv("LANG")); strings.HasPrefix(v, "lt") {
+		lang = "lt"
+	} else if strings.HasPrefix(v, "ru") || strings.HasPrefix(v, "uk") || strings.HasPrefix(v, "be") {
+		lang = "ru"
+	}
+	if app.set.Lang != "" {
+		lang = app.set.Lang
+	}
+	closed := openAppWindow(strings.Replace(url, "/#", "/?lang="+lang+"#", 1), filepath.Join(configDir(home), "window"), 980, 720)
 	<-closed
 	// the window is closed; a backup that is still running is finished first
 	for runningJob() {

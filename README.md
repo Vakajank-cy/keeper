@@ -20,7 +20,7 @@
   waits for the next day.
 - **Skips junk** – temporary files, caches and `node_modules` (optional), the Recycle Bin and links that point to other
   folders.
-- **Updates itself** from GitHub Releases. **English and Lithuanian.**
+- **Updates itself** from GitHub Releases. **Lithuanian, English and Russian.**
 
 ## Where the backup is
 

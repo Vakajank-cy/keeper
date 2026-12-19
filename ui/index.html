@@ -160,17 +160,26 @@ const T = {
     doneT: 'Kopija padaryta', doneTx: (c, s, seen, e) => `Nukopijuota naujų ar pakeistų failų: ${c} (${s}). Iš viso patikrinta: ${seen}.` + (e ? ` ${e} failų nepavyko nukopijuoti (jie buvo atidaryti ar užrakinti) – žr. žemiau.` : ' Viskas saugu.'), nothing: 'Viskas jau buvo išsaugota – naujų failų nėra.',
     cancelT: 'Kopijavimas sustabdytas', cancelTx: 'Kas jau nukopijuota, liko kopijoje. Spausk „Saugoti dabar“, kad tęstum vėliau.', errT: 'Nepavyko',
     last: (w, c, s) => `Paskutinė kopija: ${w} – ${c} failai, ${s}.`, never: 'Kopijų dar nebuvo.', openLast: 'Atidaryti', update: (v) => `Atnaujinti į ${v}`, updating: 'Atnaujinama…', today: 'šiandien', yest: 'vakar', at: '' },
+  ru: { tag: 'Сохраняет твои файлы на другой диск', what: 'Что сохранять', whatHint: 'Keeper проверяет эти папки и показывает, сколько места они занимают.', add: '+ Добавить папку', where: 'Куда сохранять', whereHint: 'Выбери диск. Лучше всего – USB-диск или второй диск.',
+    start: 'Сохранить сейчас', auto: 'Сохранять автоматически каждый день', autoHint: 'Компьютер запустит Keeper в это время. Если диска нет, подождёт следующего дня.', skip: 'Пропускать временные файлы и кэш', skipHint: 'node_modules, папки cache, файлы .tmp – их можно создать заново, а места они занимают много.',
+    sCopied: 'Скопировано файлов', sData: 'Скопировано', sSpeed: 'Скорость', sLeft: 'Осталось', cancel: 'Остановить', open: 'Открыть копию', back: 'Готово',
+    scanning: 'Просматриваю твои файлы…', copying: 'Сохраняю…', sumSel: (n, s) => `<b>${n}</b> папок, <b>${s}</b>`, sumNone: 'Выбери хотя бы одну папку.', counting: 'считаю…', files: 'файлы',
+    free: (f, t) => `свободно ${f} из ${t}`, sys: 'Система', usb: 'USB', net: 'Сеть', noSpace: 'На этом диске может не хватить места.', sameDrive: 'Некоторые папки находятся на этом же диске – копию надёжнее хранить на другом диске.', noDrive: 'Подключи USB-диск или выбери другой диск.',
+    doneT: 'Копия готова', doneTx: (c, s, seen, e) => `Скопировано новых или изменённых файлов: ${c} (${s}). Всего проверено: ${seen}.` + (e ? ` ${e} файлов не удалось скопировать (они были открыты или заблокированы) – см. ниже.` : ' Всё в безопасности.'), nothing: 'Всё уже было сохранено – новых файлов нет.',
+    cancelT: 'Копирование остановлено', cancelTx: 'То, что уже скопировано, осталось в копии. Нажми «Сохранить сейчас», чтобы продолжить позже.', errT: 'Не удалось',
+    last: (w, c, s) => `Последняя копия: ${w} – ${c} файлов, ${s}.`, never: 'Копий ещё не было.', openLast: 'Открыть', update: (v) => `Обновить до ${v}`, updating: 'Обновление…', today: 'сегодня', yest: 'вчера', at: '' },
 };
-let lang = Q.get('lang') === 'lt' ? 'lt' : 'en';
+let lang = ['lt', 'en', 'ru'].includes(Q.get('lang')) ? Q.get('lang') : 'en';
+const LOC = () => ({ lt: 'lt-LT', ru: 'ru-RU' }[lang] || 'en-GB');
 let S = null, shownFin = false;
 const $ = (id) => document.getElementById(id);
 const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 function hs(b) { b = +b || 0; const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return (i >= 3 ? b.toFixed(1) : Math.round(b)) + ' ' + u[i]; }
-function nf(n) { n = +n || 0; const s = n.toLocaleString(); if (lang === 'lt') { const a = n % 10, b = n % 100; return s + (a === 1 && b !== 11 ? ' failas' : a >= 2 && (b < 12 || b > 19) ? ' failai' : ' failų'); } return s + (n === 1 ? ' file' : ' files'); }
+function nf(n) { n = +n || 0; const s = n.toLocaleString(); if (lang === 'lt') { const a = n % 10, b = n % 100; return s + (a === 1 && b !== 11 ? ' failas' : a >= 2 && (b < 12 || b > 19) ? ' failai' : ' failų'); } if (lang === 'ru') { const a = n % 10, b = n % 100; return s + (a === 1 && b !== 11 ? ' файл' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? ' файла' : ' файлов'); } return s + (n === 1 ? ' file' : ' files'); }
 function hm(sec) { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return h ? `${h} h ${m} min` : m ? `${m} min ${s} s` : `${s} s`; }
-function when(d) { d = new Date(d); const n = new Date(); const tm = d.toLocaleTimeString(lang === 'lt' ? 'lt-LT' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+function when(d) { d = new Date(d); const n = new Date(); const tm = d.toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' });
   if (d.toDateString() === n.toDateString()) return t('today') + ' ' + tm; const y = new Date(n - 864e5); if (d.toDateString() === y.toDateString()) return t('yest') + ' ' + tm;
-  return d.toLocaleDateString(lang === 'lt' ? 'lt-LT' : 'en-GB') + ' ' + tm; }
+  return d.toLocaleDateString(LOC()) + ' ' + tm; }
 async function api(p, body) {
   const r = await fetch('/api/' + p, { method: body === undefined ? 'GET' : 'POST', headers: { 'X-Keeper': token, 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
   return r.json();
@@ -180,7 +189,7 @@ function icon(n) { return ICON[n.toLowerCase()] || '📁'; }
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
-  $('lang').textContent = lang === 'lt' ? 'EN' : 'LT';
+  $('lang').textContent = { lt: 'LT', en: 'EN', ru: 'RU' }[lang] + ' ▾';
 }
 function render() {
   if (!S) return;
@@ -265,7 +274,7 @@ $('back').onclick = () => { shownFin = true; render(); };
 $('autoSw').onclick = () => api('settings', { auto: !S.settings.auto, autoTime: $('time').value || '20:00' }).then((s) => { S = s; render(); });
 $('time').onchange = () => api('settings', { autoTime: $('time').value }).then((s) => { S = s; render(); });
 $('skipSw').onclick = () => api('settings', { skipCache: !S.settings.skipCache }).then((s) => { S = s; render(); });
-$('lang').onclick = () => { lang = lang === 'lt' ? 'en' : 'lt'; applyLang(); render(); api('settings', { lang }); api('lang', { lang }).catch(() => {}); };
+$('lang').onclick = () => { lang = { lt: 'en', en: 'ru', ru: 'lt' }[lang]; applyLang(); render(); api('settings', { lang }); api('lang', { lang }).catch(() => {}); };
 $('upd').onclick = async () => { const b = $('upd'); b.dataset.busy = 1; b.textContent = t('updating'); const r = await api('update/install', {}); if (r.error) { alert(r.error); delete b.dataset.busy; render(); } };
 applyLang();
 poll();
