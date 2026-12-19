@@ -214,13 +214,14 @@ func swapInUpdate(next string) (string, error) {
 
 // restartAfterUpdate starts the new program once this one has closed, then exits.
 // The short wait lets single-instance programs (one Amber at a time) start cleanly.
+// (ping, not timeout: timeout fails at once when there is no console window.)
 func restartAfterUpdate(self string, args []string) {
 	if runtime.GOOS == "windows" {
 		q := `"` + self + `"`
 		for _, a := range args {
 			q += ` "` + strings.ReplaceAll(a, `"`, ``) + `"`
 		}
-		cmd := exec.Command("cmd.exe", "/c", "timeout /t 2 /nobreak >nul & start \"\" "+q)
+		cmd := exec.Command("cmd.exe", "/c", "ping -n 4 127.0.0.1 >nul & start \"\" "+q)
 		hideWindow(cmd)
 		cmd.Start()
 	} else {
