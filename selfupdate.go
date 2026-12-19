@@ -1,6 +1,6 @@
 package main
 
-// Updates from GitHub Releases, shared by SantaNarko's Go programs (Islet, Amber, Veil Server).
+// Updates from GitHub Releases, shared by Vakajank-cy's Go programs (Islet, Amber, Veil Server).
 // It only reads public release information.
 
 import (
@@ -85,7 +85,7 @@ func releaseNotes(body string) string {
 	return s
 }
 
-// checkForUpdate asks GitHub for the latest release of repo ("SantaNarko/islet") and picks
+// checkForUpdate asks GitHub for the latest release of repo ("Vakajank-cy/islet") and picks
 // the release file whose name matches assetRx.
 func checkForUpdate(repo, current string, assetRx *regexp.Regexp) UpdateInfo {
 	info := UpdateInfo{Current: strings.TrimPrefix(current, "v")}

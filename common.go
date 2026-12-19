@@ -8,7 +8,7 @@ import (
 
 const (
 	appVersion = "1.0.0"
-	updateRepo = "SantaNarko/keeper"
+	updateRepo = "Vakajank-cy/keeper"
 )
 
 var (

@@ -1,7 +1,7 @@
 <p align="center"><img src="icon.png" width="110" alt="Keeper icon"></p>
 <h1 align="center">Keeper</h1>
 <p align="center">A simple backup program for Windows.<br>Tick the folders, choose a drive, press <b>Back up now</b>.</p>
-<p align="center"><a href="https://github.com/SantaNarko/keeper/releases/latest"><b>Download Keeper.exe</b></a></p>
+<p align="center"><a href="https://github.com/Vakajank-cy/keeper/releases/latest"><b>Download Keeper.exe</b></a></p>
 
 ---
 
@@ -35,7 +35,7 @@ file back. No special program is needed.
 
 ## Install
 
-Download `Keeper.exe` from [Releases](https://github.com/SantaNarko/keeper/releases/latest) and run it. It needs the
+Download `Keeper.exe` from [Releases](https://github.com/Vakajank-cy/keeper/releases/latest) and run it. It needs the
 Microsoft Edge WebView2 Runtime, which is already part of Windows 10 and 11. Keeper is not code-signed yet, so the
 first time Windows may say **Windows protected your PC**: click **More info → Run anyway**.
 
