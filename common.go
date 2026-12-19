@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	appVersion = "1.0.1"
+	appVersion = "1.1.0"
 	updateRepo = "Vakajank-cy/keeper"
 )
 

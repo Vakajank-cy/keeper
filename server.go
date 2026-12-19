@@ -337,6 +337,9 @@ func (a *App) addFolder(p string) {
 	a.scanSizes()
 }
 
+// httpWrap lets the Mac / Linux version notice when its window has been closed
+var httpWrap = func(h http.Handler) http.Handler { return h }
+
 func (a *App) serve() (string, error) {
 	b := make([]byte, 16)
 	rand.Read(b)
@@ -345,6 +348,6 @@ func (a *App) serve() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	go http.Serve(ln, a.handler())
+	go http.Serve(ln, httpWrap(a.handler()))
 	return "http://" + ln.Addr().String() + "/#" + a.token, nil
 }

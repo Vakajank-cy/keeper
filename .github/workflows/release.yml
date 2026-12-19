@@ -23,6 +23,24 @@ jobs:
           name: Keeper ${{ inputs.tag }}
           make_latest: true
           body: |
-            Download **Keeper.exe** and run it (Windows 10 / 11, 64-bit). No installation needed.
-            If Windows SmartScreen appears: **More info → Run anyway**.
+            **Windows:** download **Keeper.exe** and run it (Windows 10 / 11, 64-bit). No installation needed. If Windows SmartScreen appears: **More info → Run anyway**.
+
+            **Mac:** `Keeper-x.y.z-mac-arm64.zip` (Apple chip) or `-mac-x64.zip` (Intel): unzip, then right-click Keeper → **Open** the first time.
+            **Linux:** `.AppImage` (make it executable and run it) or `.deb` (x64 or arm64).
+
+            On a Mac or Linux Keeper opens in its own window when Chrome, Edge, Chromium or Brave is installed, otherwise in your browser.
           files: Keeper.exe
+
+  other:
+    needs: release
+    uses: Vakajank-cy/nova-setup/.github/workflows/go-app.yml@main
+    permissions:
+      contents: write
+    with:
+      tag: ${{ inputs.tag }}
+      name: Keeper
+      file: Keeper
+      id: com.vakajank.keeper
+      icon: icon.png
+      category: Utility
+      description: "Back up your files to another drive"

@@ -41,6 +41,10 @@ first time Windows may say **Windows protected your PC**: click **More info → 
 
 Settings are kept in `%APPDATA%\Keeper`.
 
+### Mac and Linux
+
+The same release has `Keeper-x.y.z-mac-arm64.zip` (Apple chip) / `-mac-x64.zip` (Intel) and, for Linux, an `.AppImage` and `.deb` files (x64 and arm64). Keeper opens in its own window when Chrome, Edge, Chromium or Brave is installed, otherwise in your browser. USB and external disks show up under *Back up to*; the daily backup uses launchd on a Mac and cron on Linux. To update, download the new version from Releases.
+
 ## Build it yourself
 
 ```bash
